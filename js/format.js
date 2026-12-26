@@ -81,6 +81,8 @@ export function formatPostHtml(html) {
   });
 
   root.querySelectorAll('a').forEach(a => {
+    // A broken paste can leave a stray quote at the end of a bare link.
+    if (!a.children.length && /^https?:[^"]+"$/.test(a.textContent)) a.textContent = a.textContent.slice(0, -1);
     a.target = '_blank';
     a.rel = 'noopener noreferrer nofollow';
   });

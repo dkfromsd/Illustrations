@@ -5,9 +5,9 @@ const CLOUD_FUNCTIONS_URL = 'https://us-central1-pen-from-the-northwest-blog.clo
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-import { formatPostHtml, escapeHtml } from "./format.js";
-import { initSuggestions } from "./suggest.js";
-import { drawnCover, formatDate } from "./cover.js";
+import { formatPostHtml, escapeHtml } from "./format.js?v=20261226";
+import { initSuggestions } from "./suggest.js?v=20261226";
+import { drawnCover, formatDate } from "./cover.js?v=20261226";
 
 // Firebase Storage 초기화 (firebaseConfig 위에 추가)
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";

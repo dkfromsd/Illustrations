@@ -1,6 +1,6 @@
 // js/home.js: the three newest public stories on the landing page.
-import { formatPostHtml, escapeHtml } from "./format.js";
-import { drawnCover, formatDate } from "./cover.js";
+import { formatPostHtml, escapeHtml } from "./format.js?v=20261226";
+import { drawnCover, formatDate } from "./cover.js?v=20261226";
 
 const API = 'https://us-central1-pen-from-the-northwest-blog.cloudfunctions.net/api';
 
