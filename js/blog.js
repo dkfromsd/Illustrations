@@ -105,10 +105,14 @@ onAuthStateChanged(auth, async user => {
     expiryTimer = setTimeout(expireSession, timeLeft);
     $('js-login-section').classList.add('hidden');
     $('js-post-form-section').classList.remove('hidden');
+    $('js-member-label').textContent = 'Write a story';
+    $('logout-menu').classList.remove('hidden');
     notice(true, `Welcome, ${user.email.split('@')[0]}!`);
   } else {
     $('js-login-section').classList.remove('hidden');
     $('js-post-form-section').classList.add('hidden');
+    $('js-member-label').textContent = 'Member sign in';
+    $('logout-menu').classList.add('hidden');
   }
 
   $('js-posts-section').classList.remove('hidden');
@@ -121,28 +125,62 @@ const getToken = async () => auth.currentUser ? await auth.currentUser.getIdToke
 
 // Create post
  
-// PASTE HANDLER: Supports rich text (links) + images
-$('post-content').addEventListener('paste', async (e) => {
-  e.preventDefault();
-  const items = e.clipboardData.items;
-  let hasImage = false;
+// Pictures: paste, drop or pick. Large ones are shrunk so pages stay fast.
+const MAX_IMAGE_SIDE = 1600;
+const pendingImages = new Map(); // blob URL -> Blob waiting for upload
 
-  for (const item of items) {
-    if (item.type.indexOf('image') !== -1) {
-      hasImage = true;
-      const blob = item.getAsFile();
+async function shrinkImage(file) {
+  if (file.type === 'image/gif') return file; // drawing it would lose the animation
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const small = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.86));
+  return small && (scale < 1 || small.size < file.size) ? small : file;
+}
+
+async function addImages(files) {
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    try {
+      const blob = await shrinkImage(file);
       const url = URL.createObjectURL(blob);
+      pendingImages.set(url, blob);
       const img = document.createElement('img');
       img.src = url;
-      img.style.maxWidth = '100%';
-      img.style.borderRadius = '8px';
-      img.style.margin = '10px 0';
-      img.dataset.tempUrl = url; // mark as temp for upload later
-      //img.dataset.blob = true;
-      $('post-content').appendChild(img);
-      $('post-content').appendChild(document.createElement('br'));
+      img.alt = '';
+      $('post-content').append(img, document.createElement('br'));
+    } catch (err) {
+      console.error('Image error:', err);
+      notice(false, `Could not read ${file.name}.`);
     }
   }
+}
+
+$('js-image-input').addEventListener('change', e => {
+  addImages([...e.target.files]);
+  e.target.value = '';
+});
+
+const editor = $('post-content');
+editor.addEventListener('dragover', e => {
+  e.preventDefault();
+  editor.classList.add('dragging');
+});
+editor.addEventListener('dragleave', () => editor.classList.remove('dragging'));
+editor.addEventListener('drop', e => {
+  e.preventDefault();
+  editor.classList.remove('dragging');
+  addImages([...e.dataTransfer.files]);
+});
+
+editor.addEventListener('paste', e => {
+  e.preventDefault();
+  const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+  const hasImage = files.length > 0;
+  if (hasImage) addImages(files);
   // If no image, insert rich text (preserves <a>, <b>, etc.)
   if (!hasImage) {
     const html = e.clipboardData.getData('text/html');
@@ -174,9 +212,9 @@ $('js-post-form').addEventListener('submit', async e => {
 
   for (const img of blobImgs) {
     try {
-      const res = await fetch(img.src);
-      const blob = await res.blob();
-      const fileName = `pasted-${Date.now()}-${Math.random().toString(36).substring(7)}.png`;
+      const blob = pendingImages.get(img.src) || await (await fetch(img.src)).blob();
+      const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+      const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
       const storageRef = ref(storage, `posts/${fileName}`);
 
       const task = uploadBytes(storageRef, blob).then(async snapshot => {
@@ -219,6 +257,7 @@ $('js-post-form').addEventListener('submit', async e => {
     if (res.ok) {
       e.target.reset();
       contentEl.innerHTML = '';
+      pendingImages.clear();
       alert('Post created successfully!');
       displayPosts();
     } else {
@@ -231,76 +270,107 @@ $('js-post-form').addEventListener('submit', async e => {
   }
 });
 
+// Drawn cover for stories without a picture
+const hills = sunX => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <circle cx="${sunX}" cy="112" r="38" fill="var(--sun)"/>
+  <path d="M0 208 Q90 146 190 200 T400 184 V300 H0Z" fill="var(--far)"/>
+  <path d="M0 246 Q120 192 240 244 T400 230 V300 H0Z" fill="var(--near)"/>
+</svg>`;
+
+const TONES = 5;
+const hashOf = text => [...text].reduce((sum, c) => sum + c.codePointAt(0), 0);
+
+function drawnCover(title) {
+  const hash = hashOf(title);
+  return `<span class="cover drawn tone-${hash % TONES}">${hills(90 + (hash % 5) * 55)}</span>`;
+}
+
+function formatDate(value) {
+  // The API sends Firestore timestamps as {_seconds, _nanoseconds}.
+  const seconds = value?._seconds ?? value?.seconds;
+  const date = new Date(seconds != null ? seconds * 1000 : value);
+  return value && !isNaN(date.getTime())
+    ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : 'Just now';
+}
+
+// Everything a card and the reading view need, from one stored post
+function toStory(post) {
+  const html = formatPostHtml(post.content);
+  const doc = new DOMParser().parseFromString(html.replace(/<br>/g, ' '), 'text/html');
+  const cover = doc.querySelector('img')?.getAttribute('src');
+  doc.querySelectorAll('a').forEach(a => {
+    if (a.textContent.startsWith('http')) a.remove(); // bare links make poor summaries
+  });
+  const text = [...doc.body.childNodes].map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+  const author = (post.author || 'Unknown').split('@')[0];
+  const members = post.visibility === 'private' ? ' · Members only' : '';
+  return {
+    title: post.title || 'Untitled',
+    html,
+    cover,
+    excerpt: text.slice(0, 220),
+    meta: `${author} · ${formatDate(post.created_at)}${members}`,
+  };
+}
+
+function openStory(story) {
+  $('js-reader-title').textContent = story.title;
+  $('js-reader-meta').textContent = story.meta;
+  $('js-reader-body').innerHTML = story.html;
+  $('js-reader').showModal();
+  $('js-reader').scrollTop = 0;
+}
+
+$('js-reader-close').addEventListener('click', () => $('js-reader').close());
+// A click on the dimmed background closes the story.
+$('js-reader').addEventListener('click', e => {
+  if (e.target === $('js-reader')) $('js-reader').close();
+});
+
+function storyCard(story) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'card';
+  card.innerHTML = `
+    ${story.cover ? `<span class="cover"><img src="${escapeHtml(story.cover).replace(/"/g, '&quot;')}" alt="" loading="lazy"></span>` : drawnCover(story.title)}
+    <span class="card-text">
+      <span class="card-title">${escapeHtml(story.title)}</span>
+      <span class="excerpt">${escapeHtml(story.excerpt)}</span>
+      <span class="meta">${escapeHtml(story.meta)}</span>
+    </span>`;
+  // A picture that no longer loads is replaced by a drawn cover.
+  card.querySelector('.cover img')?.addEventListener('error', () => {
+    card.querySelector('.cover').outerHTML = drawnCover(story.title);
+  });
+  card.addEventListener('click', () => openStory(story));
+  return card;
+}
+
 // Display posts
+let latestRequest = 0;
 async function displayPosts() {
-  const token = await getToken();
-  
+  const request = ++latestRequest;
+  const container = $('js-posts');
   try {
+    const token = await getToken();
     const res = await fetch(`${CLOUD_FUNCTIONS_URL}/getPosts`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     });
     if (!res.ok) throw new Error('Failed to fetch');
 
     const posts = await res.json();
-    const container = $('js-posts');
+    if (request !== latestRequest) return; // a newer sign-in state has taken over
 
-    // posts가 없거나 배열이 아닐 때
     if (!Array.isArray(posts) || posts.length === 0) {
-      container.innerHTML = '<div class="tile-item">No posts yet.</div>';
+      container.innerHTML = '<p class="empty">No stories yet.</p>';
       return;
     }
-    container.innerHTML = posts.map(p => {
-      // The API sends Firestore timestamps as {_seconds, _nanoseconds}.
-      const seconds = p.created_at?._seconds ?? p.created_at?.seconds;
-      const postDate = new Date(seconds != null ? seconds * 1000 : p.created_at);
-      const dateStr = p.created_at && !isNaN(postDate.getTime())
-        ? postDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
-        : 'Just now';
-
-      const author = p.author || 'Unknown';
-      const visibility = (p.visibility || 'private').toUpperCase();
-      //const contentWithLinks = linkify(p.content || '');
-      const finalContent = formatPostHtml(p.content);
-
-      
-      return `
-        <article class="tile-item">
-          <h3>${escapeHtml(p.title || 'Untitled')}</h3>
-          <p class="post-meta">${escapeHtml(author.split('@')[0])} · ${escapeHtml(dateStr)}${visibility === 'PRIVATE' ? ' · Private' : ''}</p>
-          <div class="post-content-preview">${finalContent}</div>
-          <button type="button" class="post-more hidden">Read more</button>
-        </article>
-      `;
-    }).join('');
-    collapseLongPosts(container);
+    container.replaceChildren(...posts.map(post => storyCard(toStory(post))));
   } catch (err) {
-    console.error('displayPosts 전체 오류:', err);
-    $('js-posts').innerHTML = `
-      <div class="tile-item" style="color:#c33; text-align:center; padding:20px;">
-        포스트을 불러오지 못했습니다.<br>
-        <small>새로고침하거나 나중에 다시 시도해주세요.</small>
-      </div>`;
+    console.error('displayPosts error:', err);
+    container.innerHTML = '<p class="empty">포스트를 불러오지 못했습니다. 새로고침해 주세요.</p>';
   }
-}
-
-// Long posts start folded so the list stays easy to scan.
-function collapseLongPosts(container) {
-  container.querySelectorAll('.tile-item').forEach(item => {
-    const body = item.querySelector('.post-content-preview');
-    const button = item.querySelector('.post-more');
-    body.classList.add('folded');
-    const update = () => {
-      if (!body.classList.contains('folded')) return;
-      button.classList.toggle('hidden', body.scrollHeight <= body.clientHeight + 1);
-    };
-    update();
-    body.querySelectorAll('img').forEach(img => img.addEventListener('load', update));
-    button.addEventListener('click', () => {
-      const folded = body.classList.toggle('folded');
-      button.textContent = folded ? 'Read more' : 'Show less';
-      if (folded) item.scrollIntoView({ block: 'nearest' });
-    });
-  });
 }
 
 // DOM 로드 후 이벤트 바인딩 (이게 핵심! module에서도 완벽 동작)

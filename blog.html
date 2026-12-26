@@ -2,84 +2,87 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Children's Books Blog">
     <meta property="og:title" content="Children's Books Blog">
     <meta property="og:description" content="Share and view posts about children's book illustrations">
     <meta property="og:image" content="./img/thumb.jpg">
     <title>Children's Books Blog</title>
-    <link href="./css/common.css" rel="stylesheet" type="text/css" />
-    <link href="./css/form.css" rel="stylesheet" type="text/css" />
-    <link href="./css/layout.css" rel="stylesheet" type="text/css" />
-    <link href="./css/type.css" rel="stylesheet" type="text/css" />
-    <link href="./css/blog.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" href="./img/face.png" type="image/x-icon"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+    <link href="./css/blog.css" rel="stylesheet" type="text/css">
+    <link rel="icon" href="./img/face.png" type="image/png">
   </head>
-  <body id="js-body" class="body blog-bg">
-    <nav class="menu-wr">
-      <div id="home-menu" class="menu">Home</div>
-      <div id="blog-menu" class="menu active">Blog</div>
-      <div id="gemini-menu" class="menu">Gemini</div>
-      <div id="logout-menu" class="menu"> Logout</div>
+  <body>
+    <nav class="top">
+      <button type="button" id="home-menu" class="brand">Pen from the North West</button>
+      <button type="button" id="blog-menu" class="nav-link active">Blog</button>
+      <button type="button" id="gemini-menu" class="nav-link">Gemini</button>
+      <button type="button" id="logout-menu" class="nav-link hidden">Log out</button>
     </nav>
-    <header id="js-header" class="header">
-      <div class="text-head-wr">
-        <h1 id="js-blog-title" class="text-head">Children's Books Blog</h1>
+
+    <header class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Picture book journal</p>
+        <h1>Children's Books<br>Illustration</h1>
+        <p class="lead">Notes on the artists and pictures we grew up with, and the ones we are still discovering.</p>
       </div>
+      <img class="hero-art" src="./img/thumb-design.jpg" alt="Watercolor of pigeons huddled together with a seagull on top" width="666" height="561">
     </header>
-    <main id="js-content" role="content" class="layout-wr">
-      <div class="sec-wr">
-        <div class="sec-title mb-16px">Member Blog</div>
-        <div id="js-contact" class="contact-wr">
-          <div id="js-login-notice" class="notice-wr" role="status">
-            <div id="js-login-success" class="notice hidden">Login successful!</div>
-            <div id="js-login-err" class="notice notice-err hidden">Invalid credentials</div>
-          </div>
-          <div id="js-login-section" class="contact-wr">
-            <form id="js-login-form" class="contact-form-wr">
-              <div class="contact-form-row">
-                <div class="contact-form-text">
-                  <input type="text" class="form-textbox-input" id="username" name="username" autocomplete="off" placeholder="Email" required aria-label="Enter username">
-                </div>
-                <div class="contact-form-sp"></div>
-                <div class="contact-form-text">
-                  <input type="password" class="form-textbox-input" id="password" name="password" autocomplete="off" placeholder="Password" required aria-label="Enter password">
-                </div>
-              </div>
-              <button type="submit" class="button-blue">Login</button>
-              <button type="button" id="js-reset-password" class="link-button">Forgot password?</button>
-            </form>
-          </div>
-          <div id="js-post-form-section" class="contact-wr hidden">
-            <div class="sec-title mb-16px">Create a Post</div>
-            <form id="js-post-form" class="contact-form-wr">
-              <div class="contact-form-row">
-                <div class="contact-form-text">
-                  <input type="text" class="form-textbox-input" id="post-title" name="title" placeholder="Post Title" required aria-label="Enter post title">
-                </div>
-              </div>
-              <div class="contact-form-row">
-                <div id="post-content" contenteditable="true" class="form-textbox-input contact-form-textarea" placeholder="Write your post here or paste a screenshot..." style="min-height: 100px; border: 1px solid #ccc; padding: 8px;"></div>
-              </div>
-              <div class="contact-form-row">
-                <select class="form-textbox-input form-dropdown-select" name="visibility" required aria-label="Select visibility">
-                  <option value="public">Public</option>
-                  <option value="private">Private</option>
-                </select>
-              </div>
-              <button type="submit" class="button-blue">Submit Post</button>
-            </form>
-          </div>
-        </div>
-        <div id="js-posts-section" class="tile-list-wr">
-          <div class="sec-title mb-16px">Posts</div>
-          <div id="js-posts"></div>
-        </div>
+
+    <main class="page">
+      <div id="js-login-notice" class="notice-wr" role="status">
+        <div id="js-login-success" class="notice hidden"></div>
+        <div id="js-login-err" class="notice notice-err hidden"></div>
       </div>
+
+      <details id="js-member" class="member">
+        <summary id="js-member-label">Member sign in</summary>
+
+        <div id="js-login-section">
+          <form id="js-login-form" class="form">
+            <input type="email" class="field" id="username" name="username" autocomplete="email" placeholder="Email" required aria-label="Email">
+            <input type="password" class="field" id="password" name="password" autocomplete="current-password" placeholder="Password" required aria-label="Password">
+            <button type="submit" class="button">Log in</button>
+            <button type="button" id="js-reset-password" class="link-button">Forgot password?</button>
+          </form>
+        </div>
+
+        <div id="js-post-form-section" class="hidden">
+          <form id="js-post-form" class="form">
+            <input type="text" class="field" id="post-title" name="title" placeholder="Title" required aria-label="Title">
+            <div id="post-content" class="field editor prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story" data-placeholder="Write here. Paste or drop pictures; the first one becomes the cover."></div>
+            <div class="form-row">
+              <label class="button ghost">Add pictures
+                <input type="file" id="js-image-input" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+              </label>
+              <select class="field select" name="visibility" required aria-label="Visibility">
+                <option value="public">Public</option>
+                <option value="private">Members only</option>
+              </select>
+              <button type="submit" class="button">Publish</button>
+            </div>
+          </form>
+        </div>
+      </details>
+
+      <section id="js-posts-section">
+        <h2 class="section-title">Stories</h2>
+        <div id="js-posts" class="grid"><p class="empty">Loading…</p></div>
+      </section>
     </main>
-    <footer id="js-footer" class="footer">© 2025 Children's Books Illustration</footer>
-    <script type="text/javascript" src="./js/common.js"></script>
-    <script type="text/javascript" src="./js/scroll.js"></script>
+
+    <dialog id="js-reader" class="reader" aria-labelledby="js-reader-title">
+      <button type="button" id="js-reader-close" class="reader-close" aria-label="Close">×</button>
+      <article>
+        <h2 id="js-reader-title"></h2>
+        <p id="js-reader-meta" class="meta"></p>
+        <div id="js-reader-body" class="prose"></div>
+      </article>
+    </dialog>
+
+    <footer class="foot">© 2025 Children's Books Illustration · Pictures belong to their artists.</footer>
     <script type="module" src="./js/blog.js"></script>
   </body>
 </html>
