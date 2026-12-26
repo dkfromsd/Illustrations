@@ -3,7 +3,7 @@ const CLOUD_FUNCTIONS_URL = 'https://us-central1-pen-from-the-northwest-blog.clo
 
 //import { DataConnectOperationError } from "firebase/data-connect";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import { formatPostHtml, escapeHtml } from "./format.js";
 
@@ -29,15 +29,17 @@ const storage = getStorage(app);
 const $ = id => document.getElementById(id);
 
 // Show notice
+let noticeTimer;
 const notice = (success, msg) => {
   $('js-login-success').textContent = success ? msg : '';
   $('js-login-err').textContent = success ? '' : msg;
   $('js-login-success').classList.toggle('hidden', !success);
   $('js-login-err').classList.toggle('hidden', success);
-  setTimeout(() => {
+  clearTimeout(noticeTimer); // an older timer must not hide a newer message
+  noticeTimer = setTimeout(() => {
     $('js-login-success').classList.add('hidden');
     $('js-login-err').classList.add('hidden');
-  }, 4000);
+  }, 6000);
 };
 
 // Login form
@@ -70,6 +72,28 @@ const expireSession = () => auth.signOut().then(() => notice(false, 'Session exp
 // A sleeping laptop delays timers, so check again when the tab comes back.
 document.addEventListener('visibilitychange', async () => {
   if (!document.hidden && auth.currentUser && await sessionTimeLeft(auth.currentUser) <= 0) expireSession();
+});
+
+// Send a password reset link to the address in the Email field
+$('js-reset-password').addEventListener('click', async e => {
+  const email = $('username').value.trim();
+  if (!email) {
+    $('username').focus();
+    return notice(false, 'Enter your email first.');
+  }
+
+  const button = e.currentTarget;
+  button.disabled = true; // no duplicate mails from double clicks
+  try {
+    await sendPasswordResetEmail(auth, email);
+    // The same message whether or not the account exists.
+    notice(true, 'If that account exists, a reset link is on its way. Check spam too.');
+  } catch (err) {
+    console.error(err);
+    notice(false, err.code === 'auth/invalid-email' ? 'That email address is not valid.' : 'Could not send the email. Try again later.');
+  } finally {
+    button.disabled = false;
+  }
 });
 
 // React to login state

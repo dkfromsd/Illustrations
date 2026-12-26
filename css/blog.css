@@ -390,6 +390,7 @@
 .blog-bg .contact-form-sp { width: 12px; }
 .blog-bg .button-blue { display: block; border: 1px solid #BBAA95; border-radius: 99px; }
 .blog-bg .notice-wr { position: static; transform: none; width: auto; height: auto; }
-.blog-bg .notice { padding: 8px 20px; font-size: 15px; box-shadow: none; }
+.blog-bg .notice { color: #fff; padding: 8px 20px; font-size: 15px; box-shadow: none; }
 .blog-bg .tile-list-wr { display: block; width: 100%; padding-top: 0; }
 body.blog-bg { width: auto; }
+.blog-bg .link-button { display: block; margin: 0 auto 8px; padding: 4px 8px; background: none; border: 0; color: #7D6B57; font-size: 14px; text-decoration: underline; cursor: pointer; }
