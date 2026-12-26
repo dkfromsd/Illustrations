@@ -42,7 +42,18 @@ img { max-width: 100%; }
 .editor:empty::before { content: attr(data-placeholder); color: var(--muted); }
 .editor.dragging { border: 2px dashed var(--teal); }
 .button { padding: 9px 24px; border: 1px solid var(--teal); border-radius: 99px; background: var(--teal); color: #fff; font-weight: 500; text-align: center; cursor: pointer; }
-.button.ghost { margin-right: auto; background: none; color: var(--teal); }
+.button.ghost { background: none; color: var(--teal); }
+.form-row label.button { margin-right: auto; }
+.suggest { display: grid; gap: 12px; padding: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 12px; background: #fff; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; }
+.chip:disabled { opacity: .6; cursor: default; }
+.suggest-search { display: flex; gap: 8px; }
+.suggest-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+.suggest-results .empty { grid-column: 1 / -1; margin: 0; }
+.suggestion { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.suggestion img { width: 100%; height: 160px; object-fit: contain; }
+.suggestion figcaption { flex: 1; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .button:disabled { opacity: .5; }
 .link-button { justify-self: center; background: none; border: 0; color: var(--muted); font-size: 14px; text-decoration: underline; }
 
@@ -54,6 +65,8 @@ img { max-width: 100%; }
 .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 16px 32px -18px rgba(70, 40, 15, .45); }
 .cover { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
+/* Book covers are tall: show the whole cover instead of cropping it. */
+.cover img[src*="covers.openlibrary.org"] { object-fit: contain; padding: 12px; background: #f0e8d8; }
 .card-text { display: block; padding: 14px 18px 18px; }
 .card-title { display: block; font: 700 18px/1.45 var(--serif); }
 .excerpt { display: -webkit-box; margin-top: 6px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--muted); font-size: 14px; }

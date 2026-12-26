@@ -6,6 +6,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import { formatPostHtml, escapeHtml } from "./format.js";
+import { initSuggestions } from "./suggest.js";
 
 // Firebase Storage 초기화 (firebaseConfig 위에 추가)
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
@@ -346,6 +347,8 @@ function storyCard(story) {
   card.addEventListener('click', () => openStory(story));
   return card;
 }
+
+initSuggestions({ form: $('js-post-form'), editor: $('post-content'), titleInput: $('post-title') });
 
 // Display posts
 let latestRequest = 0;

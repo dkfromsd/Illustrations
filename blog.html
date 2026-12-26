@@ -53,7 +53,16 @@
           <form id="js-post-form" class="form">
             <input type="text" class="field" id="post-title" name="title" placeholder="Title" required aria-label="Title">
             <div id="post-content" class="field editor prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story" data-placeholder="Write here. Paste or drop pictures; the first one becomes the cover."></div>
+            <div id="js-suggest" class="suggest hidden">
+              <div id="js-suggest-terms" class="chips"></div>
+              <div class="suggest-search">
+                <input type="text" class="field" id="js-suggest-query" placeholder="Book title or artist" aria-label="Search Open Library">
+                <button type="button" id="js-suggest-search" class="button">Search</button>
+              </div>
+              <div id="js-suggest-results" class="suggest-results" aria-live="polite"></div>
+            </div>
             <div class="form-row">
+              <button type="button" id="js-suggest-button" class="button ghost">Find pictures &amp; links</button>
               <label class="button ghost">Add pictures
                 <input type="file" id="js-image-input" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
               </label>
