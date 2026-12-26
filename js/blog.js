@@ -5,6 +5,8 @@ const CLOUD_FUNCTIONS_URL = 'https://us-central1-pen-from-the-northwest-blog.clo
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+import { formatPostHtml, escapeHtml } from "./format.js";
+
 // Firebase Storage 초기화 (firebaseConfig 위에 추가)
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
@@ -53,9 +55,30 @@ $('js-login-form').addEventListener('submit', async e => {
   }
 });
 
+// Sign-in expires 12 hours after the password was entered. The server checks the same limit.
+const MAX_SESSION_MS = 12 * 60 * 60 * 1000;
+let expiryTimer;
+
+// Returns how long the sign-in is still valid, in milliseconds.
+const sessionTimeLeft = async user => {
+  const { authTime } = await user.getIdTokenResult();
+  return new Date(authTime).getTime() + MAX_SESSION_MS - Date.now();
+};
+
+const expireSession = () => auth.signOut().then(() => notice(false, 'Session expired. Please log in again.'));
+
+// A sleeping laptop delays timers, so check again when the tab comes back.
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && auth.currentUser && await sessionTimeLeft(auth.currentUser) <= 0) expireSession();
+});
+
 // React to login state
 onAuthStateChanged(auth, async user => {
+  clearTimeout(expiryTimer);
   if (user) {
+    const timeLeft = await sessionTimeLeft(user);
+    if (timeLeft <= 0) return expireSession(); // runs this listener again, signed out
+    expiryTimer = setTimeout(expireSession, timeLeft);
     $('js-login-section').classList.add('hidden');
     $('js-post-form-section').classList.remove('hidden');
     notice(true, `Welcome, ${user.email.split('@')[0]}!`);
@@ -100,7 +123,7 @@ $('post-content').addEventListener('paste', async (e) => {
   if (!hasImage) {
     const html = e.clipboardData.getData('text/html');
     if (html) {
-      document.execCommand('insertHTML', false, html);
+      document.execCommand('insertHTML', false, formatPostHtml(html));
     } else {
       const text = e.clipboardData.getData('text/plain');
       document.execCommand('insertText', false, text);
@@ -109,81 +132,6 @@ $('post-content').addEventListener('paste', async (e) => {
 });
 
 // Submit post with images
-
-// $('js-post-form').addEventListener('submit', async e => {
-//   e.preventDefault();
-//   const title = $('post-title').value.trim();
-//   const visibility = $('js-post-form').querySelector('[name="visibility"]').value;
-//   const contentEl = $('post-content');
-//   const token = await getToken();
-
-//   if (!token) return alert('Please log in');
-
-
-//   let finalHTML = contentEl.innerHTML;
-
-//   // blob 이미지 찾기
-//   const blobImgs = contentEl.querySelectorAll('img[src^="blob:"]');
-//   const uploadPromises = [];
-
-//   for (const img of blobImgs) {
-//     try {
-//       const res = await fetch(img.src);
-//       const blob = await res.blob();
-//       const fileName = `pasted-image-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
-//       const storageRef = ref(storage, `posts/${fileName}`);
-
-//       const uploadTask = uploadBytes(storageRef, blob).then(async snapshot => {
-//         const url = await getDownloadURL(snapshot.ref);
-//         finalHTML = finalHTML.replace(img.src, url);
-//       });
-
-//       uploadPromises.push(uploadTask);
-//     } catch (err) {
-//       console.error('Image upload error:', err);
-//     }
-//   }
-
-//   // 모든 이미지 업로드 기다림
-//   await Promise.all(uploadPromises);
-
-//   const formData = new FormData();
-//   formData.append('title', title);
-//   formData.append('content',finalHTML); // contentEl.innerHTML); // ← This keeps <a href=""> links!
-//   formData.append('visibility', visibility);
-
-//   // Find temp images and add to form
-//   // const tempImages = contentEl.querySelectorAll('img[data-temp-url]');
-//   // for (let i = 0; i < tempImages.length; i++) {
-//   //   const img = tempImages[i];
-//   //   const response = await fetch(img.src);
-//   //   const blob = await response.blob();
-//   //   formData.append('images', blob, `pasted-image-${i + 1}.png`);
-//   // 
-
-//   try {
-//     const res = await fetch(`${CLOUD_FUNCTIONS_URL}/createPost`, {
-//       method: 'POST',
-//       headers: { 'Authorization': `Bearer ${token}` 
-//       },
-//       body: formData
-
-//     });
-
-//     if (res.ok) {
-//       e.target.reset();
-//       contentEl.innerHTML = '';
-//       alert('Post created successfully!');
-//       displayPosts();
-//     } else {
-//       const err = await res.json();
-//       alert('Error: ' + (err.error || 'Failed'));
-//     }
-//   } catch (err) {
-//     console.error(err);
-//     alert('Network error');
-//   }
-// });
 $('js-post-form').addEventListener('submit', async e => {
   e.preventDefault();
 
@@ -218,9 +166,14 @@ $('js-post-form').addEventListener('submit', async e => {
     }
   }
 
-  await Promise.all(uploadPromises);
-  // 텍스트 URL을 링크로 변환 (기존 태그 보호)
-  const contentToSave = enhancedLinkify(finalHTML);
+  try {
+    await Promise.all(uploadPromises);
+  } catch (err) {
+    console.error('Upload error:', err);
+    return alert('Image upload failed. The post was not saved.');
+  }
+  // 저장 전에 HTML 정리
+  const contentToSave = formatPostHtml(finalHTML);
 
   // JSON으로 보내기 (백엔드에서 req.body로 받음)
   const body = {
@@ -254,21 +207,6 @@ $('js-post-form').addEventListener('submit', async e => {
   }
 });
 
-// URL auto clickable 
-// function linkify(text) {
-//   const urlRegex = /(https?:\/\/[^\s<]+[^\s<.,;:!?])/g;
-//   return text.replace(urlRegex, url => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #0d8ee4ff; text-decoration: underline;">${url}</a>`);
-// }
-function enhancedLinkify(html) {
-    // 1. 이미 <a> 태그나 <img> 태그 안에 있는 URL은 건드리지 않기 위해 
-    // HTML을 분할하여 처리하거나, 부정 후방 탐색을 지원하는 정규식을 사용합니다.
-    const urlRegex = /(?<!href="|src="|">)(https?:\/\/[^\s<]+[^<.,;:!?\s])/g;
-    
-    return html.replace(urlRegex, url => {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #0d8ee4ff; text-decoration: underline;">${url}</a>`;
-    });
-}
-
 // Display posts
 async function displayPosts() {
   const token = await getToken();
@@ -288,64 +226,29 @@ async function displayPosts() {
       return;
     }
     container.innerHTML = posts.map(p => {
-      let dateStr = 'Just now';
-      if (p.created_at) {
-        //const postDate = new Date(p.created_at); 
-        // const cleanTimestamp = p.created_at.replace(/\.\d{3}Z$/, 'Z');
-        // const postDate = new Date(cleanTimestamp);
-        let postDate;
-        // 1. Timestamp 객체 형태 (가장 흔함)
-        if (p.created_at.seconds != null) {
-          postDate = new Date(p.created_at.seconds * 1000 + Math.round(p.created_at.nanoseconds / 1000000));
-        }
-        // 2. 문자열 형태
-        else if (typeof p.created_at === 'string') {
-          postDate = new Date(p.created_at);
-        }
-
-        // Firestore Timestamp 객체인지 확인 (새 포스트)
-        // if (p.created_at && typeof p.created_at.toDate === 'function') {
-        //   postDate = p.created_at.toDate();
-        // } else if (typeof p.created_at === 'string') {
-        //   // 문자열인 경우 (옛날 포스트)
-        //   // 밀리초 제거해서 안전하게 파싱
-        //   const cleanStr = p.created_at.replace(/\.\d{3}Z$/, 'Z');
-        //   postDate = new Date(cleanStr);
-        // } 
-        else {
-          postDate = new Date(p.created_at);
-        }
-
-        // 유효한 날짜인지 확인
-        if (!isNaN(postDate.getTime())) {
-          dateStr = postDate.toLocaleString(undefined, {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true
-          }
-          );
-        }
-      }
+      // The API sends Firestore timestamps as {_seconds, _nanoseconds}.
+      const seconds = p.created_at?._seconds ?? p.created_at?.seconds;
+      const postDate = new Date(seconds != null ? seconds * 1000 : p.created_at);
+      const dateStr = p.created_at && !isNaN(postDate.getTime())
+        ? postDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+        : 'Just now';
 
       const author = p.author || 'Unknown';
       const visibility = (p.visibility || 'private').toUpperCase();
       //const contentWithLinks = linkify(p.content || '');
-      const finalContent = p.content || '';
+      const finalContent = formatPostHtml(p.content);
 
       
       return `
-        <div class="tile-item">
-          <h3>${p.title || 'Untitled'}</h3>
-          <div class="post-content-preview" style="line-height:1.6; word-break:break-word;">
-            ${finalContent}
-          </div>
-          <p><small>By ${author} • ${dateStr} • ${visibility}</small></p>
-        </div>
+        <article class="tile-item">
+          <h3>${escapeHtml(p.title || 'Untitled')}</h3>
+          <p class="post-meta">${escapeHtml(author.split('@')[0])} · ${escapeHtml(dateStr)}${visibility === 'PRIVATE' ? ' · Private' : ''}</p>
+          <div class="post-content-preview">${finalContent}</div>
+          <button type="button" class="post-more hidden">Read more</button>
+        </article>
       `;
     }).join('');
+    collapseLongPosts(container);
   } catch (err) {
     console.error('displayPosts 전체 오류:', err);
     $('js-posts').innerHTML = `
@@ -356,14 +259,24 @@ async function displayPosts() {
   }
 }
 
-// Initial load
-displayPosts();
-
-// HTML escape (보안 + 깨짐 방지) – 필요하면 사용)
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+// Long posts start folded so the list stays easy to scan.
+function collapseLongPosts(container) {
+  container.querySelectorAll('.tile-item').forEach(item => {
+    const body = item.querySelector('.post-content-preview');
+    const button = item.querySelector('.post-more');
+    body.classList.add('folded');
+    const update = () => {
+      if (!body.classList.contains('folded')) return;
+      button.classList.toggle('hidden', body.scrollHeight <= body.clientHeight + 1);
+    };
+    update();
+    body.querySelectorAll('img').forEach(img => img.addEventListener('load', update));
+    button.addEventListener('click', () => {
+      const folded = body.classList.toggle('folded');
+      button.textContent = folded ? 'Read more' : 'Show less';
+      if (folded) item.scrollIntoView({ block: 'nearest' });
+    });
+  });
 }
 
 // DOM 로드 후 이벤트 바인딩 (이게 핵심! module에서도 완벽 동작)

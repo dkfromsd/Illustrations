@@ -286,71 +286,74 @@
 
 .tile-item {
     text-align: left;
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    background: #fff;
     border: 1px solid #e8e8e8;
-    transition: transform 0.2s, box-shadow 0.2s;
-    margin: 16px 0;
-    line-height: 1.7;
-    color: #444;
-    font-size: 1.05rem;
-    white-space: pre-wrap;
-}
-/* .tile-item  {
-    text-align: left;
-    margin: 16px 0;
-    line-height: 1.7;
-    color: #444;
-    font-size: 1.05rem;
-    white-space: pre-wrap;
-} */
-
-.tile-item:hover {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    border: 1px solid #eee;
-    word-wrap: break-word;
-}
-
-.tile-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
-}
-.post-content-preview {
-    text-align: left !important;
-    line-height: 1.8;
-    font-size: 1.1rem;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 0 auto 24px;
+    padding: 28px 32px;
     color: #333;
-    /*white-space: pre-wrap;    \n을 줄바꿈으로 표시 */
-    word-wrap: break-word;      /* 긴 단어 줄바꿈 */
-    padding: 0;           /* 패딩 제거 */
-    margin: 0 0 16px 0;   /* 아래 여백만 */
 }
 
-/* 첫 번째 빈 div나 <br> 제거 */
-.post-content-preview > div:first-child br:first-child,
-.post-content-preview > div:empty {
-  display: none !important;
+.tile-item h3 {
+    margin: 0;
+    font-family: 'SF_Pro_Display_Semibold', sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    color: #222;
 }
 
-.post-content-preview > div:first-child {
-  margin-top: 0 !important;   /* 첫 div 위 여백 제거 */
-  padding-top: 0 !important;
+.post-meta {
+    margin: 4px 0 20px;
+    color: #777;
+    font-size: 0.9rem;
 }
 
-.post-content-preview div {
-  margin: 8px 0;   /* div 사이 간격만 */
+.post-content-preview {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
 }
+
+.post-content-preview.folded {
+    max-height: 18em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+    mask-image: linear-gradient(#000 80%, transparent);
+}
+
+.post-content-preview p { margin: 0 0 1em; }
+.post-content-preview h2,
+.post-content-preview h3,
+.post-content-preview h4 {
+    margin: 1.4em 0 0.4em;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+.post-content-preview ul,
+.post-content-preview ol { margin: 0 0 1em; padding-left: 1.4em; }
+.post-content-preview ul { list-style: disc; }
+.post-content-preview ol { list-style: decimal; }
+.post-content-preview a { display: inline; }
 
 .post-content-preview img {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 16px auto;
+    border-radius: 12px;
+}
+
+.post-more {
+    margin-top: 12px;
+    padding: 6px 18px;
+    background: none;
+    border: 1px solid #BBAA95;
+    border-radius: 99px;
+    color: #7D6B57;
+    cursor: pointer;
 }
 
 /* 에디터(작성 중)도 왼쪽 정렬 */
@@ -364,39 +367,29 @@
     margin-bottom: 12px;
 }
 
-.tile-item h3 {
-    text-align: center !important;     /* 제목 가운데 */
-    font-size: 1.7rem;
-    margin: 0 0 14px 0;
-    color: #222;
-    font-family: 'SF_Pro_Display_Semibold', sans-serif;
-    margin-top: 20px;
-}
-
-.tile-item img {
-    max-width: 100%;
-    border-radius: 12px;
-    margin: 16px 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.tile-item small {
-    display: block;
-    text-align: right !important;
-    color: #777;
-    font-size: 0.95rem;
-    font-style: italic;
-    margin-top: 20px;
-}
+#post-content img { max-width: 100%; }
 
 /* 모바일 최적화 */
 @media (max-width: 540px) {
     .tile-item {
-        padding: 20px;
-        margin-bottom: 18px;
+        padding: 20px 16px;
+        margin-bottom: 16px;
     }
-    .title-item .post-content-preview { font-size: 1rem;}
-    .tile-item h3 {
-        font-size: 1.45rem;
-    }
+    .tile-item h3 { font-size: 1.25rem; }
+    .post-content-preview { font-size: 1rem; }
 }
+
+/* Blog page only: undo the landing-page layout from layout.css and form.css. */
+.blog-bg .layout-wr { width: auto; margin: 20px 12px; padding: 24px 16px; }
+@media (min-width: 900px) {
+    .blog-bg .layout-wr { max-width: 840px; margin: 20px auto; }
+}
+.blog-bg .sec-title { max-width: 760px; margin: 0 auto 16px; text-align: left; }
+.blog-bg .contact-wr { width: 100%; max-width: 760px; padding-top: 0; }
+.blog-bg .contact-form-wr { width: 100%; margin: 0 auto; }
+.blog-bg .contact-form-sp { width: 12px; }
+.blog-bg .button-blue { display: block; border: 1px solid #BBAA95; border-radius: 99px; }
+.blog-bg .notice-wr { position: static; transform: none; width: auto; height: auto; }
+.blog-bg .notice { padding: 8px 20px; font-size: 15px; box-shadow: none; }
+.blog-bg .tile-list-wr { display: block; width: 100%; padding-top: 0; }
+body.blog-bg { width: auto; }
