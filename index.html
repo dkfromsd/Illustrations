@@ -1,121 +1,88 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Children's Books Illustration">
     <meta property="og:title" content="Children's Books Illustration">
-    <meta property="og:description" content="We offer expert consultations and services for Children's books Illustration, ">
+    <meta property="og:description" content="Consultation and illustration services for children's books.">
     <meta property="og:image" content="./img/thumb.jpg">
-    <title id='js-title'>Children's Books Illustration</title>
-    <link href="./css/common.css" rel="stylesheet" type="text/css" />
-    <link href="./css/form.css" rel="stylesheet" type="text/css" />
-    <link href="./css/layout.css" rel="stylesheet" type="text/css" />
-    <link href="./css/type.css" rel="stylesheet" type="text/css" />
-    <link href="./css/index.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" href="./img/face.png" type="image/x-icon"/>
+    <title>Pen from the Northwest · Children's Books Illustration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+    <link href="./css/blog.css" rel="stylesheet" type="text/css">
+    <link href="./css/home.css" rel="stylesheet" type="text/css">
+    <link rel="icon" href="./img/face.png" type="image/png">
   </head>
-  <body id='js-body' class='body'>
-    <nav class='menu-wr'>
-      <div onclick='gotoHome()' class='menu'>Home</div>
-      <div onclick='handleScroll("js-content")' class='menu'>Services</div>
-      <div onclick='handleScroll("js-contact")' class='menu'>Contact</div>
-      <div onclick="gotoBlog()" class="menu">Blog</div>
+  <body>
+    <nav class="top">
+      <a class="brand" href="./index.html">Pen from the North West</a>
+      <a class="nav-link" href="#services">Services</a>
+      <a class="nav-link" href="#contact">Contact</a>
+      <a class="nav-link" href="./blog.html">Blog</a>
     </nav>
-    <div class='bg-wr'>
-      <img id='js-main-img-1' class='main-img-partial-bw' src='./img/banner-bw-m.jpg' />
-      <img id='js-main-img-2' class='main-img-partial-col' src='./img/banner-col-m.png' />
-      <img id='js-main-img-3' class='main-img-full' src='./img/banner-full-m.jpg' />
-    </div>
-    <header id='js-header' class='header'>
-      <div id='js-banner-wr' class='text-head-wr'>
-        <span id='js-type-01' class='text-head type-text'></span>
-        <span id='js-space-01' class='text-head hidden'>&nbsp;</span>
-        <br id='js-next-01' class='hidden' />
-        <span id='js-type-02' class='text-head type-text'></span>
-        <span id='js-space-02' class='text-head hidden'>&nbsp;</span>
-        <br id='js-next-02' class='hidden' />
-        <span id='js-type-03' class='text-head type-text'></span>
-        <span id='js-space-03' class='text-head hidden'>&nbsp;</span>
-        <br id='js-next-03' class='hidden' />
-        <span id='js-type-04' class='text-head type-text'></span>
-        <span id='js-space-04' class='text-head hidden'>&nbsp;</span>
-        <br id='js-next-04' class='hidden' />
-        <div id='js-link' class='link-details-wr'>
-          <div onclick='handleScroll("js-content")' class='link-details'><span id='js-link-details'>Details &gt;</span></div>
-        </div>
+
+    <header class="shore">
+      <!-- The beach wakes up: black and white, then a touch of color, then all of it. -->
+      <picture class="layer"><source media="(max-width: 640px)" srcset="./img/banner-bw-m.jpg"><img src="./img/banner-bw.jpg" alt=""></picture>
+      <picture class="layer second"><source media="(max-width: 640px)" srcset="./img/banner-col-m.png"><img src="./img/banner-col.jpg" alt=""></picture>
+      <picture class="layer third"><source media="(max-width: 640px)" srcset="./img/banner-full-m.jpg"><img src="./img/banner-full.jpg" alt="Children sitting by driftwood on a Northwest beach, watching a boat"></picture>
+      <div class="shore-title">
+        <p class="eyebrow">Children's book drawing &amp; painting</p>
+        <h1>Add your colors to a child's story</h1>
       </div>
     </header>
-    <main id ='js-content' rol='content' class='layout-wr'>
-      <div class='two-col-wr'>
-        <div id='js-main-title'  class='two-col-title'></div>
-        <div id='js-main-desc'  class='two-col-desc'>
-          <ul style="margin-left: -20px">
-            <li>
-              <span class='font-sb'>Expert Guidance:</span> Our team of Pen from the NorthWest has extensive experience in publishing and illustrating children's book from traditional ways to digital ways.
-            </li>
-            <li>
-              <span class='font-sb'>Tailored Solutions:</span> We understand that every writing is unique. Our recommendations are customized to meet your specific needs and challenges.
 
-            </li>
-            <li>
-              <span class='font-sb'>Practical Advice:</span> We provide actionable steps that are easy to publish, ensuring that your writing is protected without overwhelming you with technical burdens.
+    <div class="welcome">
+      <p>Illustration guidance for children's books, from the first sketch to a finished, publishable page.</p>
+      <p class="actions">
+        <a class="button" href="#contact">Get started</a>
+        <a class="button ghost" href="./blog.html">Read the journal</a>
+      </p>
+    </div>
 
-            </li>
-            <li>
-              <span class='font-sb'>Ongoing Support:</span> Illustration Solution is an ongoing process. We are here to support you every step of the way, helping you stay ahead of blocks of process.
-
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class='one-col-wr'>
-        <div id='js-feat-title' class='one-col-title'></div>
-        <div class='tile-list-wr'>
-          <div class='tile-wr'>
-            <div class='tile thumb-design'>
-              <img src='./icon/accessories.svg' />
-              <span id='js-feat1-title' class='tile-title'></span>
-              <span id='js-feat1-desc' class='tile-text'></span>
-            </div>
+    <main class="page">
+      <section id="services">
+        <h2 class="heading">Why Pen from the North West</h2>
+        <article class="feature">
+          <img src="./img/thumb-design.jpg" alt="" width="666" height="561" loading="lazy">
+          <div>
+            <h3>Classic fine art, modern comics</h3>
+            <p>Traditional and digital styles for picture books, chosen to fit your story.</p>
           </div>
-          <div class='tile-wr'>
-            <div class='tile thumb-branding'>
-              <img src='./icon/service.png' />
-              <span id='js-feat2-title' class='tile-title'></span>
-              <span id='js-feat2-desc' class='tile-text'></span>
-            </div>
+        </article>
+        <article class="feature flip">
+          <img src="./img/thumb-branding.jpg" alt="" width="1289" height="1022" loading="lazy">
+          <div>
+            <h3>Free consultation for beginning writers</h3>
+            <p>Practical advice on custom styles and on taking your work from preproduction to commercial publishing.</p>
           </div>
-          <!-- <div class='tile-wr'>
-            <div class='tile thumb-dollar'>
-              <img src='./icon/dollar-ak.jpg' />
-              <span id='js-feat3-title' class='tile-title'></span>
-              <span id='js-feat3-desc' class='tile-text'></span>
-            </div>
-          </div> -->
-        </div>
-      </div>
+        </article>
+        <ol class="points">
+          <li><h4>Expert guidance</h4><p>Extensive experience publishing and illustrating children's books, both traditionally and digitally.</p></li>
+          <li><h4>Tailored solutions</h4><p>Every story is different, so our recommendations are shaped around your needs.</p></li>
+          <li><h4>Practical advice</h4><p>Clear next steps toward publishing that protect your writing without burying you in technical detail.</p></li>
+          <li><h4>Ongoing support</h4><p>Illustration is a process. We stay with you through each stage and help you past the blocks.</p></li>
+        </ol>
+      </section>
 
-      <div id='js-contact' class='contact-wr'>
-        <div id='js-notice-wr' class='notice-wr hidden'>
-          <div id='js-notice-success' class='notice hidden'></div>
-          <div id='js-notice-err' class='notice notice-err hidden'></div>
-        </div>  
-        <div class='sec-wr'>
-          <div class='sec-title mb-16px'>How to Get Started</div>
-          <div id='js-contact-desc' class='sec-desc text'></div>
+      <section id="latest" class="hidden">
+        <h2 class="heading">From our family journal</h2>
+        <div id="js-latest" class="grid"></div>
+      </section>
+
+      <section id="contact" class="contact">
+        <img src="./img/home-hero.jpg" alt="Painting of a fox in round glasses dozing in a chair" width="814" height="814" loading="lazy">
+        <div>
+          <h2>How to get started</h2>
+          <p>Tell us about your book. We are happy to hear from first-time writers.</p>
+          <a class="button" href="mailto:info@penfromthenorthwest.com">info@penfromthenorthwest.com</a>
         </div>
-        <form id='js-contact-form' action='https://formspree.io/f/yourid' method="POST" class='contact-form-wr'>
-        </form>
-      </div>
+      </section>
     </main>
-    <footer id='js-footer' class='footer'></footer>
+
+    <footer class="foot">© 2025 Pen from the Northwest</footer>
+    <script type="module" src="./js/home.js"></script>
   </body>
-  <script type="text/javascript" src="./js/common.js"></script>
-  <script type="text/javascript" src="./CUSTOM.js"></script>
-  <script type="text/javascript" src="./js/scroll.js"></script>
-  <script type="text/javascript" src="./js/contact.js"></script>
-  <script type="text/javascript" src="./js/type.js"></script>
-  <script type="text/javascript" src="./js/index.js"></script>
 </html>

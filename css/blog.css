@@ -109,6 +109,8 @@ img { max-width: 100%; }
   .hero { grid-template-columns: 1fr; text-align: center; }
   .hero-art { grid-row: 1; max-height: 220px; }
   .lead { margin: 0 auto; }
-  .brand { font-size: 18px; }
+  .top { gap: 0; padding-left: 12px; padding-right: 8px; }
+  .brand { font-size: 16px; }
+  .nav-link { padding: 4px 7px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
