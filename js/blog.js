@@ -370,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Gemini 버튼 이벤트
   const geminiBtn = document.getElementById('gemini-menu');
   if (geminiBtn) {
-    geminiBtn.addEventListener('click', open_Gemini);
+    geminiBtn.addEventListener('click', openVideoMaker);
   }
 
   //log out 
@@ -411,18 +411,11 @@ const goto_Blog = () => {
   window.location.href = './blog.html';
 }
 
-const open_Gemini = () => {
-  // const jwt = localStorage.getItem('jwt');
-  // if (!jwt) {
-  // localStorage에 jwt 저장안함. Firebase - onAuthStateChanged로 로그인 상태 유지.
-  if (!auth.currentUser){
-     alert('로그인 후에 이용할 수 있습니다.');
+const openVideoMaker = () => {
+  if (!auth.currentUser) {
+    alert('로그인 후에 이용할 수 있습니다.');
     return;
   }
-  window.open(
-    'https://gemini-animator2.mickeyfromsd.workers.dev/'
-    ,'_blank'
-    ,'width=1200,height=800,scrollbars=yes,resizable=yes'
-  );
+  window.open('https://gemini-animator2.mickeyfromsd.workers.dev/', '_blank', 'noopener');
 };
 
