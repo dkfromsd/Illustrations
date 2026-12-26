@@ -5,34 +5,34 @@ a.brand, a.nav-link, a.button, a.card { text-decoration: none; }
 a.brand { color: var(--ink); }
 
 .shore { position: relative; height: clamp(440px, 74vh, 660px); overflow: hidden; }
-.layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
-.second img { animation: wake 1.6s ease-in 1.2s both; }
-.third img { animation: wake 2.4s ease-in 3.2s both; }
-@keyframes wake { from { opacity: 0; } to { opacity: 1; } }
-.shore-title { position: relative; padding: clamp(28px, 7vh, 64px) 20px 60px; text-align: center; background: linear-gradient(rgba(251, 247, 239, .85) 35%, transparent); }
-.shore-title .eyebrow { font-size: 23px; }
-.shore-title h1 { margin: 2px auto 0; max-width: 18ch; text-wrap: balance; font: 600 clamp(36px, 5.4vw, 62px)/1.1 var(--display); }
+/* The three photos are registered to the same pixels, so only the color changes. */
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 47% 12%; transition: opacity .9s ease-in-out; }
+.shore[data-scene="1"] .second, .shore[data-scene="1"] .third, .shore[data-scene="2"] .third { opacity: 0; }
+.shore-title { position: relative; padding: clamp(24px, 5vh, 56px) 20px 60px; text-align: center; background: linear-gradient(rgba(251, 247, 239, .85) 35%, transparent); }
+.shore-title .eyebrow { font-size: 16px; }
+.rest { visibility: hidden; }
+.shore-title h1 { margin: 2px auto 0; max-width: 18ch; text-wrap: balance; font: 700 clamp(32px, 4.8vw, 54px)/1.14 var(--font); letter-spacing: -.025em; }
 
 /* A card that rests on the lower edge of the photo. */
 .welcome { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; width: min(920px, calc(100% - 32px)); margin: -48px auto 0; padding: 22px 30px; background: var(--card); border-radius: 16px; box-shadow: 0 20px 44px -24px rgba(50, 30, 10, .45); }
 .welcome > p { margin: 0; }
-.welcome > p:first-child { flex: 1 1 320px; font: 500 17px/1.7 var(--serif); }
+.welcome > p:first-child { flex: 1 1 320px; font: 500 17px/1.7 var(--font); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.heading { margin: 0 0 36px; text-align: center; font: 600 clamp(30px, 4vw, 40px) var(--display); }
+.heading { margin: 0 0 36px; text-align: center; font: 700 clamp(25px, 3.2vw, 32px) var(--font); letter-spacing: -.015em; }
 .heading::after { content: ""; display: block; width: 56px; height: 2px; margin: 8px auto 0; background: var(--accent); }
 
 /* Picture and words take turns, like the spreads of a book. */
 .feature { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px, 5vw, 64px); margin-bottom: 40px; }
 .feature img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; box-shadow: 0 18px 36px -22px rgba(50, 30, 10, .5); }
 .feature.flip img { order: 2; }
-.feature h3 { margin: 0 0 8px; font: 700 clamp(20px, 2.6vw, 26px)/1.4 var(--serif); }
+.feature h3 { margin: 0 0 8px; font: 700 clamp(20px, 2.6vw, 26px)/1.4 var(--font); }
 .feature p { margin: 0; max-width: 40ch; color: var(--muted); }
 
 .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin: 56px 0 0; padding: 0; list-style: none; counter-reset: point; }
 .points li { counter-increment: point; padding-top: 12px; border-top: 1px solid var(--line); }
-.points li::before { content: counter(point, decimal-leading-zero); font: italic 500 22px var(--display); color: var(--accent); }
-.points h4 { margin: 2px 0 4px; font: 700 16px var(--serif); }
+.points li::before { content: counter(point, decimal-leading-zero); font: 700 15px var(--font); color: var(--accent); }
+.points h4 { margin: 2px 0 4px; font: 700 16px var(--font); }
 .points p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
 /* Three equal cards here; the large lead card belongs to the blog. */
@@ -46,7 +46,7 @@ a.brand { color: var(--ink); }
 
 .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px 40px; padding: 36px 28px; background: #f3ead8; border-radius: 16px; }
 .contact img { width: 170px; height: 170px; object-fit: cover; border-radius: 50%; border: 5px solid #fff; }
-.contact h2 { margin: 0; font: 600 32px var(--display); }
+.contact h2 { margin: 0; font: 700 26px var(--font); }
 .contact p { margin: 4px 0 16px; color: var(--muted); }
 .contact .button { display: inline-block; overflow-wrap: anywhere; }
 
@@ -62,5 +62,4 @@ a.brand { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .second img, .third img { animation: none; }
 }
