@@ -1,6 +1,29 @@
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*serviceAccount*.json
+*service-account*.json
+*credentials*.json
+client_secret*.json
+
+# Local data exports and logs
+posts.json
+users*.json
+*.log
+
+# Tools and dependencies
 node_modules/
 .firebase/
+.wrangler/
+.claude/
+.vscode/
 .DS_Store
-.env
-js/blog_old2.js
-js/blog_backup.js
+Thumbs.db
+
+# Backup copies
+*.bak
+*_backup*
+*_bac.*
+*_old*.*
