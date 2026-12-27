@@ -370,10 +370,36 @@ function toStory(post) {
 
 let openedStory = null;
 $('js-reader-edit').addEventListener('click', () => startEdit(openedStory));
+$('js-reader-delete').addEventListener('click', () => deleteStory(openedStory, $('js-reader-delete')));
+
+async function deleteStory({ id, title }, button) {
+  if (!confirm(`Delete “${title}”?`)) return;
+  const token = await getToken();
+  if (!token) return alert('Please log in');
+
+  button.disabled = true;
+  try {
+    const res = await fetch(`${CLOUD_FUNCTIONS_URL}/deletePost`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+    if (editing?.id === id) endEdit();
+    $('js-reader').close();
+    notice(true, 'Story deleted.');
+    displayPosts();
+  } catch (err) {
+    console.error(err);
+    alert(`Could not delete: ${err.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
 
 function openStory(story) {
   openedStory = story;
-  $('js-reader-edit').classList.toggle('hidden', !auth.currentUser);
+  $('js-reader-actions').classList.toggle('hidden', !auth.currentUser);
   $('js-reader-title').textContent = story.title;
   $('js-reader-meta').textContent = story.meta;
   $('js-reader-body').innerHTML = story.html;

@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-    <link href="./css/blog.css?v=20261226d" rel="stylesheet" type="text/css">
+    <link href="./css/blog.css?v=20261226e" rel="stylesheet" type="text/css">
     <link rel="icon" href="./img/face.png" type="image/png">
   </head>
   <body>
@@ -92,12 +92,15 @@
       <article>
         <h2 id="js-reader-title"></h2>
         <p id="js-reader-meta" class="meta"></p>
-        <button type="button" id="js-reader-edit" class="button ghost reader-edit hidden">Edit story</button>
+        <div id="js-reader-actions" class="reader-actions hidden">
+          <button type="button" id="js-reader-edit" class="button ghost">Edit story</button>
+          <button type="button" id="js-reader-delete" class="button ghost danger">Delete</button>
+        </div>
         <div id="js-reader-body" class="prose"></div>
       </article>
     </dialog>
 
     <footer class="foot">© 2025 Children's Books Illustration · Pictures belong to their artists.</footer>
-    <script type="module" src="./js/blog.js?v=20261226d"></script>
+    <script type="module" src="./js/blog.js?v=20261226e"></script>
   </body>
 </html>
