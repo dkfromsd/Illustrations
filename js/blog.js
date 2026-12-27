@@ -434,6 +434,10 @@ function storyCard(story) {
 
 initSuggestions({ form: $('js-post-form'), editor: $('post-content'), titleInput: $('post-title') });
 
+// The introduction stays at the top, whatever its date. Editing it keeps the same id.
+const PINNED_ID = '50q2693PxA7MExKBw647';
+const pinnedFirst = posts => [...posts].sort((a, b) => (b.id === PINNED_ID) - (a.id === PINNED_ID));
+
 // Display posts
 let latestRequest = 0;
 async function displayPosts() {
@@ -453,7 +457,7 @@ async function displayPosts() {
       container.innerHTML = '<p class="empty">No stories yet.</p>';
       return;
     }
-    container.replaceChildren(...posts.map(post => storyCard(toStory(post))));
+    container.replaceChildren(...pinnedFirst(posts).map(post => storyCard(toStory(post))));
   } catch (err) {
     console.error('displayPosts error:', err);
     container.innerHTML = '<p class="empty">포스트를 불러오지 못했습니다. 새로고침해 주세요.</p>';
