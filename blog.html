@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-    <link href="./css/blog.css?v=20261226b" rel="stylesheet" type="text/css">
+    <link href="./css/blog.css?v=20261226d" rel="stylesheet" type="text/css">
     <link rel="icon" href="./img/face.png" type="image/png">
   </head>
   <body>
@@ -53,6 +53,7 @@
 
         <div id="js-post-form-section" class="hidden">
           <form id="js-post-form" class="form">
+            <p id="js-edit-note" class="edit-note hidden" role="status"></p>
             <input type="text" class="field" id="post-title" name="title" placeholder="Title" required aria-label="Title">
             <div id="post-content" class="field editor prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story" data-placeholder="Write here. Paste or drop pictures; the first one becomes the cover."></div>
             <div id="js-suggest" class="suggest hidden">
@@ -72,7 +73,9 @@
                 <option value="public">Public</option>
                 <option value="private">Members only</option>
               </select>
-              <button type="submit" class="button">Publish</button>
+              <button type="button" id="js-cancel-edit" class="button ghost hidden">Cancel</button>
+              <button type="submit" id="js-publish" class="button">Publish</button>
+              <button type="submit" id="js-save-copy" class="button ghost hidden">Save as new story (same date)</button>
             </div>
           </form>
         </div>
@@ -89,11 +92,12 @@
       <article>
         <h2 id="js-reader-title"></h2>
         <p id="js-reader-meta" class="meta"></p>
+        <button type="button" id="js-reader-edit" class="button ghost reader-edit hidden">Edit story</button>
         <div id="js-reader-body" class="prose"></div>
       </article>
     </dialog>
 
     <footer class="foot">© 2025 Children's Books Illustration · Pictures belong to their artists.</footer>
-    <script type="module" src="./js/blog.js?v=20261226c"></script>
+    <script type="module" src="./js/blog.js?v=20261226d"></script>
   </body>
 </html>

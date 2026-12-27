@@ -111,6 +111,7 @@ onAuthStateChanged(auth, async user => {
     $('logout-menu').classList.remove('hidden');
     notice(true, `Welcome, ${user.email.split('@')[0]}!`);
   } else {
+    endEdit();
     $('js-login-section').classList.remove('hidden');
     $('js-post-form-section').classList.add('hidden');
     $('js-member-label').textContent = 'Member sign in';
@@ -195,6 +196,54 @@ editor.addEventListener('paste', e => {
   }
 });
 
+// Editing reuses the writing form. A half-written new story is set aside and brought back.
+let editing = null; // { id, story, draft } while an existing story is in the form
+
+const readForm = () => ({
+  title: $('post-title').value,
+  html: $('post-content').innerHTML,
+  visibility: $('js-post-form').querySelector('[name="visibility"]').value,
+});
+
+function fillForm({ title, html, visibility }) {
+  $('js-post-form').reset(); // also closes the picture suggestions
+  $('post-title').value = title;
+  $('post-content').innerHTML = html;
+  $('js-post-form').querySelector('[name="visibility"]').value = visibility;
+}
+
+function showEditState() {
+  $('js-edit-note').textContent = editing ? 'Editing a published story' : '';
+  $('js-edit-note').classList.toggle('hidden', !editing);
+  $('js-cancel-edit').classList.toggle('hidden', !editing);
+  $('js-save-copy').classList.toggle('hidden', !editing);
+  $('js-publish').textContent = editing ? 'Save changes' : 'Publish';
+}
+
+function startEdit(story) {
+  const draft = editing ? editing.draft : readForm();
+  editing = { id: story.id, story, draft };
+  fillForm(story);
+  showEditState();
+  $('js-reader').close();
+  $('js-member').open = true;
+  $('js-member').scrollIntoView({ behavior: 'smooth' });
+  $('post-title').focus({ preventScroll: true });
+}
+
+function endEdit() {
+  if (!editing) return;
+  const { draft } = editing;
+  editing = null;
+  fillForm(draft);
+  showEditState();
+}
+
+$('js-cancel-edit').addEventListener('click', () => {
+  endEdit();
+  $('js-member').open = false;
+});
+
 // Submit post with images
 $('js-post-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -206,6 +255,18 @@ $('js-post-form').addEventListener('submit', async e => {
 
   if (!token) return alert('Please log in');
 
+  const id = editing?.id; // the form may change while pictures upload
+  const copy = Boolean(id) && e.submitter?.id === 'js-save-copy';
+  const buttons = [$('js-publish'), $('js-save-copy')];
+  buttons.forEach(b => { b.disabled = true; }); // no double posts
+  try {
+    await savePost(e.target, contentEl, { id, copy, title, visibility, token });
+  } finally {
+    buttons.forEach(b => { b.disabled = false; });
+  }
+});
+
+async function savePost(form, contentEl, { id, copy, title, visibility, token }) {
   let finalHTML = contentEl.innerHTML;
 
   // blob 이미지 업로드 및 URL 교체
@@ -241,13 +302,15 @@ $('js-post-form').addEventListener('submit', async e => {
 
   // JSON으로 보내기 (백엔드에서 req.body로 받음)
   const body = {
+    id: copy ? undefined : id, // updating this story
+    sameDateAs: copy ? id : undefined, // or splitting a new one off it
     title,
     content: contentToSave, //finalHTML,  // <-- 실제 URL로 교체된 HTML
     visibility
   };
 
   try {
-    const res = await fetch(`${CLOUD_FUNCTIONS_URL}/createPost`, {
+    const res = await fetch(`${CLOUD_FUNCTIONS_URL}/${id && !copy ? 'updatePost' : 'createPost'}`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -257,10 +320,21 @@ $('js-post-form').addEventListener('submit', async e => {
     });
 
     if (res.ok) {
-      e.target.reset();
-      contentEl.innerHTML = '';
+      if (copy) {
+        // Bring the whole original back, ready to trim for the next one.
+        if (editing?.id === id) {
+          fillForm(editing.story);
+          $('js-edit-note').textContent = `Saved “${title}” as a new story. The original is back in the form.`;
+        }
+      } else if (id) {
+        endEdit();
+        $('js-member').open = false;
+      } else {
+        form.reset();
+        contentEl.innerHTML = '';
+      }
       pendingImages.clear();
-      alert('Post created successfully!');
+      notice(true, copy ? 'New story saved.' : id ? 'Changes saved.' : 'Story published.');
       displayPosts();
     } else {
       const err = await res.json();
@@ -270,7 +344,7 @@ $('js-post-form').addEventListener('submit', async e => {
     console.error(err);
     alert('Network error');
   }
-});
+}
 
 // Everything a card and the reading view need, from one stored post
 function toStory(post) {
@@ -284,6 +358,8 @@ function toStory(post) {
   const author = (post.author || 'Unknown').split('@')[0];
   const members = post.visibility === 'private' ? ' · Members only' : '';
   return {
+    id: post.id,
+    visibility: post.visibility,
     title: post.title || 'Untitled',
     html,
     cover,
@@ -292,7 +368,12 @@ function toStory(post) {
   };
 }
 
+let openedStory = null;
+$('js-reader-edit').addEventListener('click', () => startEdit(openedStory));
+
 function openStory(story) {
+  openedStory = story;
+  $('js-reader-edit').classList.toggle('hidden', !auth.currentUser);
   $('js-reader-title').textContent = story.title;
   $('js-reader-meta').textContent = story.meta;
   $('js-reader-body').innerHTML = story.html;
